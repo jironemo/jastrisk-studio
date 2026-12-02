@@ -1,10 +1,13 @@
 # Jastrisk Software Landing Website
 
-Official modern landing page for **Jastrisk Software** (hosted at [jastrisksoftware.site](https://jastrisksoftware.site/)).
+Official landing page and project showcase for **Jastrisk Software** (hosted at [jastrisksoftware.site](https://jastrisksoftware.site/)).
 
 ## About Jastrisk Software
 
-Jastrisk Software is a software engineering studio based in Pyin Oo Lwin, specializing in custom enterprise software, scalable web & mobile applications, cloud DevOps, and UI/UX product design.
+Jastrisk Software is a software engineering studio based in Pyin Oo Lwin, Myanmar, building custom web platforms, POS & operations systems, and digital products.
+
+### Featured Project
+- **Pyin Oo Lwin Golf Club** — Golf Course Management System & Public-Facing Club Website (`content/projects/pyin-oo-lwin-golf-club.md`, `assets/images/projects/pyin-oo-lwin-golf-club/01.jpg`–`05.jpg`).
 
 ### Company Information
 - **Location**: No.387, 4th Pyidawthar Ave., 5th Quarter, Pyin Oo Lwin
@@ -16,26 +19,35 @@ Jastrisk Software is a software engineering studio based in Pyin Oo Lwin, specia
 ## Project Structure
 
 ```
-├── CNAME                  # Custom domain configuration (jastrisksoftware.site)
-├── README.md              # Project documentation
-├── index.html             # Main website landing page
+├── CNAME
+├── README.md
+├── index.html
+├── content/
+│   └── projects/
+│       └── pyin-oo-lwin-golf-club.md
 └── assets/
     ├── css/
-    │   └── style.css      # Modern dark-mode responsive design system
+    │   └── style.css
     ├── js/
-    │   └── main.js        # Mobile navigation, inquiry handler, toast notifications
+    │   └── main.js
     └── images/
-        ├── logo.png       # Official brand logo
-        ├── logo.svg       # Scalable vector logo
-        └── favicon.svg    # Vector favicon with J* mark
+        ├── favicon.svg
+        ├── logo.png
+        ├── logo.svg
+        └── projects/
+            └── pyin-oo-lwin-golf-club/
+                ├── 01.jpg
+                ├── 02.jpg
+                ├── 03.jpg
+                ├── 04.jpg
+                └── 05.jpg
 ```
 
 ## Local Development & Preview
 
-You can open `index.html` directly in any web browser, or serve it using Python's built-in HTTP server:
+Serve locally with Python's built-in HTTP server:
 
 ```bash
-# Start a local preview server
 python3 -m http.server 8000
 ```
 

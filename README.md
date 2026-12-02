@@ -6,8 +6,10 @@ Official landing page and project showcase for **Jastrisk Software** (hosted at 
 
 Jastrisk Software is a software engineering studio based in Pyin Oo Lwin, Myanmar, building custom web platforms, POS & operations systems, and digital products.
 
-### Featured Project
+### Featured Projects
 - **Pyin Oo Lwin Golf Club** — Golf Course Management System & Public-Facing Club Website (`content/projects/pyin-oo-lwin-golf-club.md`, `assets/images/projects/pyin-oo-lwin-golf-club/01.jpg`–`05.jpg`).
+- **Jastrisk EVCSMS** — OCPP EV Charging Station Management System with Plate-Based MMK Billing & ESC Receipt Preview (`content/projects/jastrisk-evcsms.md`, `assets/images/projects/jastrisk-evcsms/01.png`–`05.png`).
+- **Smart Travel Directory** — Discover Myanmar Android App with Multi-Filter Search & Moderated Community Reviews (`content/projects/smart-travel-directory.md`, `assets/images/projects/smart-travel-directory/01.jpg`–`06.jpg`).
 
 ### Company Information
 - **Location**: No.387, 4th Pyidawthar Ave., 5th Quarter, Pyin Oo Lwin
@@ -24,7 +26,9 @@ Jastrisk Software is a software engineering studio based in Pyin Oo Lwin, Myanma
 ├── index.html
 ├── content/
 │   └── projects/
-│       └── pyin-oo-lwin-golf-club.md
+│       ├── jastrisk-evcsms.md
+│       ├── pyin-oo-lwin-golf-club.md
+│       └── smart-travel-directory.md
 └── assets/
     ├── css/
     │   └── style.css
@@ -35,12 +39,12 @@ Jastrisk Software is a software engineering studio based in Pyin Oo Lwin, Myanma
         ├── logo.png
         ├── logo.svg
         └── projects/
-            └── pyin-oo-lwin-golf-club/
-                ├── 01.jpg
-                ├── 02.jpg
-                ├── 03.jpg
-                ├── 04.jpg
-                └── 05.jpg
+            ├── jastrisk-evcsms/
+            │   └── 01.png–05.png
+            ├── pyin-oo-lwin-golf-club/
+            │   └── 01.jpg–05.jpg
+            └── smart-travel-directory/
+                └── 01.jpg–06.jpg
 ```
 
 ## Local Development & Preview

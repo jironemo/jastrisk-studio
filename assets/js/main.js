@@ -75,16 +75,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Featured Project Gallery & Lightbox
-  const thumbs = Array.from(document.querySelectorAll('.gallery-thumb'));
-  const mainImage = document.getElementById('galleryMainImage');
-  const captionTitle = document.getElementById('galleryCaptionTitle');
-  const captionDesc = document.getElementById('galleryCaptionDesc');
-  const counterEl = document.getElementById('galleryCounter');
-  const prevBtn = document.getElementById('galleryPrevBtn');
-  const nextBtn = document.getElementById('galleryNextBtn');
-  const expandBtn = document.getElementById('galleryExpandBtn');
-  const openLightboxBtn = document.getElementById('galleryOpenLightboxBtn');
+  // Shared Lightbox & Multi-Project Gallery Controller
+  const projectTabs = Array.from(document.querySelectorAll('.project-tab'));
+  const projectPanels = Array.from(document.querySelectorAll('.project-panel'));
 
   const lightbox = document.getElementById('lightbox');
   const lightboxBackdrop = document.getElementById('lightboxBackdrop');
@@ -96,55 +89,24 @@ document.addEventListener('DOMContentLoaded', () => {
   const lightboxDesc = document.getElementById('lightboxDesc');
   const lightboxCounter = document.getElementById('lightboxCounter');
 
-  let activeSlide = 0;
-
-  function renderSlide(index) {
-    if (!thumbs.length) return;
-    activeSlide = (index + thumbs.length) % thumbs.length;
-    const currentThumb = thumbs[activeSlide];
-    const src = currentThumb.getAttribute('data-src') || '';
-    const title = currentThumb.getAttribute('data-title') || '';
-    const desc = currentThumb.getAttribute('data-desc') || '';
-    const countText = `${activeSlide + 1} / ${thumbs.length}`;
-
-    if (mainImage) {
-      mainImage.src = src;
-      mainImage.alt = `${title} — Pyin Oo Lwin Golf Club`;
-    }
-    if (captionTitle) captionTitle.textContent = title;
-    if (captionDesc) captionDesc.textContent = desc;
-    if (counterEl) counterEl.textContent = countText;
-
-    thumbs.forEach((thumb, i) => {
-      const isSelected = i === activeSlide;
-      thumb.classList.toggle('active', isSelected);
-      thumb.setAttribute('aria-selected', String(isSelected));
-    });
-
-    if (lightbox && !lightbox.hidden) {
-      syncLightbox(src, title, desc, countText);
-    }
-  }
+  let activeProjectKey = 'golf-club';
+  const galleryControllers = new Map();
 
   function syncLightbox(src, title, desc, countText) {
     if (lightboxImage) {
       lightboxImage.src = src;
-      lightboxImage.alt = `${title} — Pyin Oo Lwin Golf Club`;
+      lightboxImage.alt = title;
     }
     if (lightboxTitle) lightboxTitle.textContent = title;
     if (lightboxDesc) lightboxDesc.textContent = desc;
     if (lightboxCounter) lightboxCounter.textContent = countText;
   }
 
-  function openLightbox() {
-    if (!lightbox || !thumbs.length) return;
-    const currentThumb = thumbs[activeSlide];
-    syncLightbox(
-      currentThumb.getAttribute('data-src') || '',
-      currentThumb.getAttribute('data-title') || '',
-      currentThumb.getAttribute('data-desc') || '',
-      `${activeSlide + 1} / ${thumbs.length}`
-    );
+  function openLightboxForPanel(panelKey) {
+    const controller = galleryControllers.get(panelKey);
+    if (!lightbox || !controller) return;
+    const slide = controller.getCurrentSlide();
+    syncLightbox(slide.src, slide.title, slide.desc, slide.countText);
     lightbox.hidden = false;
     document.body.style.overflow = 'hidden';
   }
@@ -155,24 +117,116 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.style.overflow = '';
   }
 
-  thumbs.forEach((thumb, index) => {
-    thumb.addEventListener('click', () => renderSlide(index));
+  projectPanels.forEach((panel) => {
+    const key = panel.getAttribute('data-project') || '';
+    const thumbs = Array.from(panel.querySelectorAll('.gallery-thumb'));
+    const mainImage = panel.querySelector('.gallery-main-image');
+    const captionTitle = panel.querySelector('.gallery-caption-title');
+    const captionDesc = panel.querySelector('.gallery-caption-desc');
+    const counterEl = panel.querySelector('.gallery-counter');
+    const prevBtn = panel.querySelector('.gallery-prev-btn');
+    const nextBtn = panel.querySelector('.gallery-next-btn');
+    const stageBtn = panel.querySelector('.gallery-stage-image-btn');
+    const expandBtn = panel.querySelector('.gallery-expand-btn');
+
+    let activeSlide = 0;
+
+    function getSlideData(index) {
+      const thumb = thumbs[index];
+      return {
+        src: thumb?.getAttribute('data-src') || '',
+        title: thumb?.getAttribute('data-title') || '',
+        desc: thumb?.getAttribute('data-desc') || '',
+        countText: `${index + 1} / ${thumbs.length}`
+      };
+    }
+
+    function renderSlide(index) {
+      if (!thumbs.length) return;
+      activeSlide = (index + thumbs.length) % thumbs.length;
+      const slide = getSlideData(activeSlide);
+
+      if (mainImage) {
+        mainImage.src = slide.src;
+        mainImage.alt = slide.title;
+      }
+      if (captionTitle) captionTitle.textContent = slide.title;
+      if (captionDesc) captionDesc.textContent = slide.desc;
+      if (counterEl) counterEl.textContent = slide.countText;
+
+      thumbs.forEach((thumb, i) => {
+        const isSelected = i === activeSlide;
+        thumb.classList.toggle('active', isSelected);
+        thumb.setAttribute('aria-selected', String(isSelected));
+      });
+
+      if (lightbox && !lightbox.hidden && activeProjectKey === key) {
+        syncLightbox(slide.src, slide.title, slide.desc, slide.countText);
+      }
+    }
+
+    thumbs.forEach((thumb, index) => {
+      thumb.addEventListener('click', () => renderSlide(index));
+    });
+
+    if (prevBtn) prevBtn.addEventListener('click', () => renderSlide(activeSlide - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => renderSlide(activeSlide + 1));
+    if (stageBtn) stageBtn.addEventListener('click', () => openLightboxForPanel(key));
+    if (expandBtn) expandBtn.addEventListener('click', () => openLightboxForPanel(key));
+
+    galleryControllers.set(key, {
+      step: (delta) => renderSlide(activeSlide + delta),
+      getCurrentSlide: () => getSlideData(activeSlide)
+    });
   });
 
-  if (prevBtn) prevBtn.addEventListener('click', () => renderSlide(activeSlide - 1));
-  if (nextBtn) nextBtn.addEventListener('click', () => renderSlide(activeSlide + 1));
-  if (expandBtn) expandBtn.addEventListener('click', openLightbox);
-  if (openLightboxBtn) openLightboxBtn.addEventListener('click', openLightbox);
+  function selectProject(targetKey) {
+    if (!galleryControllers.has(targetKey)) return;
+    activeProjectKey = targetKey;
+
+    projectTabs.forEach((tab) => {
+      const isActive = tab.getAttribute('data-project-target') === targetKey;
+      tab.classList.toggle('active', isActive);
+      tab.setAttribute('aria-selected', String(isActive));
+    });
+
+    projectPanels.forEach((panel) => {
+      panel.hidden = panel.getAttribute('data-project') !== targetKey;
+    });
+  }
+
+  projectTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const targetKey = tab.getAttribute('data-project-target');
+      if (targetKey) selectProject(targetKey);
+    });
+  });
+
+  // Support deep-link query param ?project=evcsms
+  const urlParams = new URLSearchParams(window.location.search);
+  const initialProject = urlParams.get('project');
+  if (initialProject && galleryControllers.has(initialProject)) {
+    selectProject(initialProject);
+  }
+
   if (lightboxBackdrop) lightboxBackdrop.addEventListener('click', closeLightbox);
   if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
-  if (lightboxPrev) lightboxPrev.addEventListener('click', () => renderSlide(activeSlide - 1));
-  if (lightboxNext) lightboxNext.addEventListener('click', () => renderSlide(activeSlide + 1));
+  if (lightboxPrev) {
+    lightboxPrev.addEventListener('click', () => {
+      galleryControllers.get(activeProjectKey)?.step(-1);
+    });
+  }
+  if (lightboxNext) {
+    lightboxNext.addEventListener('click', () => {
+      galleryControllers.get(activeProjectKey)?.step(1);
+    });
+  }
 
   document.addEventListener('keydown', (e) => {
     if (!lightbox || lightbox.hidden) return;
     if (e.key === 'Escape') closeLightbox();
-    if (e.key === 'ArrowLeft') renderSlide(activeSlide - 1);
-    if (e.key === 'ArrowRight') renderSlide(activeSlide + 1);
+    if (e.key === 'ArrowLeft') galleryControllers.get(activeProjectKey)?.step(-1);
+    if (e.key === 'ArrowRight') galleryControllers.get(activeProjectKey)?.step(1);
   });
 
   // Project Inquiry Form Handler
